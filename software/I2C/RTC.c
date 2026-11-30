@@ -14,8 +14,18 @@ void setup()
     ClockConfig();
     CONSOLE_init();
     I2C_init(I2C1, 100000);
-    I2C_write_register(I2C1, RTC_ADDRESS, 1, 0x38);
-    I2C_write_register(I2C1, RTC_ADDRESS, 2, 0x09);
+    uint8_t reg0;
+    // clear Clock Halt bit
+    I2C_read_register(I2C1, RTC_ADDRESS, 0, &reg0);
+    reg0 &= 0x7f; // 0111 1111
+    I2C_write_register(I2C1, RTC_ADDRESS, 0, reg0);
+    printf("REG0: %x\n", reg0);
+}
+
+void setup_current_time(void)
+{
+    I2C_write_register(I2C1, RTC_ADDRESS, 2, 0x09); // hour
+    I2C_write_register(I2C1, RTC_ADDRESS, 1, 0x43); // min
 }
 
 int bcd_to_integer(uint8_t byte)
@@ -55,6 +65,7 @@ void loop()
 int main()
 {
     setup();
+    setup_current_time();
     for(;;) {
         loop();
     }
